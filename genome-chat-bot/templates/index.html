@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Genome RAG Studio (Class 1–16)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --badge: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .status-pill {
+      font-size: 0.82rem;
+      background: var(--badge);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--accent);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:hover { background: var(--accent-hover); color: #fff; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-secondary:hover { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .qa-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .qa-box input { margin-bottom: 6px; }
+    .remove-qa {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: none;
+      color: #f87171;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+    }
+    .saved-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .chip:hover {
+      background: rgba(34, 197, 94, 0.28);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 500;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .msg-meta {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .chat-input-bar {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .toast {
+      font-size: 0.84rem;
+      color: var(--success);
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧬 Personal Genome RAG Studio (Class 1 – Class 16)</h1>
+    <div class="status-pill" id="recordCounter">Loading records...</div>
+  </header>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="card-header">
+        <span>1. Add or Edit Class Record in <code>person_genome.md</code></span>
+        <span class="toast" id="saveToast"></span>
+      </div>
+      <div class="card-body">
+        <div class="saved-chips" id="savedChips"></div>
+
+        <form id="genomeForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Class / Academic Year</label>
+              <select id="classNum" onchange="onClassSelectChange()">
+                <option value="0">KG / Pre-Primary (Class 0)</option>
+                <option value="1" selected>Class 1 (Primary)</option>
+                <option value="2">Class 2 (Primary)</option>
+                <option value="3">Class 3 (Primary)</option>
+                <option value="4">Class 4 (Primary)</option>
+                <option value="5">Class 5 (PEC / Primary)</option>
+                <option value="6">Class 6 (Junior Secondary)</option>
+                <option value="7">Class 7 (Junior Secondary)</option>
+                <option value="8">Class 8 (JSC / Junior)</option>
+                <option value="9">Class 9 (Secondary)</option>
+                <option value="10">Class 10 (SSC / Secondary)</option>
+                <option value="11">Class 11 (HSC 1st Year)</option>
+                <option value="12">Class 12 (HSC 2nd Year)</option>
+                <option value="13">Class 13 (Honours 1st Year)</option>
+                <option value="14">Class 14 (Honours 2nd Year)</option>
+                <option value="15">Class 15 (Honours 3rd Year)</option>
+                <option value="16">Class 16 (Honours 4th Year / Grad)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Academic Stage</label>
+              <input type="text" id="stage" value="Primary" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Record Label (Heading)</label>
+              <input type="text" id="label" value="Primary Education - Class 1" required />
+            </div>
+            <div class="form-group">
+              <label>Year (YYYY)</label>
+              <input type="text" id="year" placeholder="e.g., 2008" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>School / College / University Name *</label>
+              <input type="text" id="institution" placeholder="e.g., Dhaka City College" required />
+            </div>
+            <div class="form-group">
+              <label>Location (City/District)</label>
+              <input type="text" id="location" placeholder="e.g., Dhaka" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Group (Class 9–12) or Degree (Class 13–16)</label>
+              <input type="text" id="groupOrDegree" placeholder="e.g., Science or B.Sc. in CSE" />
+            </div>
+            <div class="form-group">
+              <label>GPA / CGPA / Result (Optional)</label>
+              <input type="text" id="resultGpa" placeholder="e.g., GPA 5.00" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (comma-separated)</label>
+            <input type="text" id="tags" placeholder="e.g., primary, class-2, childhood" />
+          </div>
+
+          <div class="form-group">
+            <label>Natural Language Summary & Memories * (Main RAG Context)</label>
+            <textarea id="summary" placeholder="Write key facts, favorite subjects, teachers, friends, achievements, or memories for this class..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="margin:0;">Optional Specific Q&A Pairs</label>
+              <button type="button" class="btn-secondary" onclick="addQaRow()">+ Add Q&A Pair</button>
+            </div>
+            <div id="qaContainer"></div>
+          </div>
+
+          <button type="submit" id="saveBtn" style="width:100%;">💾 Save to person_genome.md & Re-Index FAISS</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>2. Ask Your Genome Bot (Zero-Hallucination)</span>
+        <span style="font-size:0.78rem; color:var(--muted);">Cached = &lt;1ms | New = CPU LLM</span>
+      </div>
+      <div class="chat-messages" id="chatBox">
+        <div class="msg bot">
+          Hello! Click any green class badge on the left to edit existing memories, add new classes, or ask me anything about your academic journey.
+        </div>
+      </div>
+      <form class="chat-input-bar" id="chatForm">
+        <input type="text" id="userQuestion" placeholder="e.g., Which college did you attend in Class 12?" autocomplete="off" required />
+        <button type="submit" id="sendBtn">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const classPresets = {
+      0:  { stage: "Pre-Primary", label: "Pre-Primary Education - KG" },
+      1:  { stage: "Primary", label: "Primary Education - Class 1" },
+      2:  { stage: "Primary", label: "Primary Education - Class 2" },
+      3:  { stage: "Primary", label: "Primary Education - Class 3" },
+      4:  { stage: "Primary", label: "Primary Education - Class 4" },
+      5:  { stage: "Primary", label: "Primary Education Completion (PEC) - Class 5" },
+      6:  { stage: "Junior Secondary", label: "Junior Secondary - Class 6" },
+      7:  { stage: "Junior Secondary", label: "Junior Secondary - Class 7" },
+      8:  { stage: "Junior Secondary", label: "Junior School Certificate (JSC) - Class 8" },
+      9:  { stage: "Secondary", label: "Secondary School - Class 9" },
+      10: { stage: "Secondary", label: "Secondary School Certificate (SSC) - Class 10" },
+      11: { stage: "Higher Secondary", label: "Higher Secondary (College 1st Year) - Class 11" },
+      12: { stage: "Higher Secondary", label: "Higher Secondary Certificate (HSC) - Class 12" },
+      13: { stage: "Undergraduate", label: "Undergraduate 1st Year (Honours) - Class 13" },
+      14: { stage: "Undergraduate", label: "Undergraduate 2nd Year (Honours) - Class 14" },
+      15: { stage: "Undergraduate", label: "Undergraduate 3rd Year (Honours) - Class 15" },
+      16: { stage: "Undergraduate", label: "Undergraduate Final Year (4th Year Honours) - Class 16" }
+    };
+
+    let savedRecordsMap = {};
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function addQaRow(q = "", a = "") {
+      const container = document.getElementById("qaContainer");
+      const div = document.createElement("div");
+      div.className = "qa-box";
+      div.innerHTML = `
+        <button type="button" class="remove-qa" onclick="this.parentElement.remove()">✕</button>
+        <input type="text" class="qa-q" placeholder="Q: e.g., Who was your favorite teacher?" value="${escapeAttr(q)}" />
+        <input type="text" class="qa-a" placeholder="A: e.g., Mr. Rahman taught Mathematics." value="${escapeAttr(a)}" />
+      `;
+      container.appendChild(div);
+    }
+
+    function loadRecordIntoForm(classNum) {
+      const rec = savedRecordsMap[classNum];
+      if (!rec) return;
+
+      document.getElementById("classNum").value = rec.class_num;
+      document.getElementById("stage").value = rec.stage;
+      document.getElementById("label").value = rec.label;
+      document.getElementById("year").value = rec.year;
+      document.getElementById("institution").value = rec.institution;
+      document.getElementById("location").value = rec.location;
+      document.getElementById("groupOrDegree").value = rec.group_or_degree;
+      document.getElementById("resultGpa").value = rec.result_gpa;
+      document.getElementById("tags").value = rec.tags;
+      document.getElementById("summary").value = rec.summary;
+
+      const qaContainer = document.getElementById("qaContainer");
+      qaContainer.innerHTML = "";
+      if (rec.qa_pairs && rec.qa_pairs.length) {
+        rec.qa_pairs.forEach(qa => addQaRow(qa.question, qa.answer));
+      } else {
+        addQaRow();
+      }
+
+      const toast = document.getElementById("saveToast");
+      toast.textContent = `Loaded Class ${classNum} for editing`;
+      setTimeout(() => toast.textContent = "", 3000);
+    }
+
+    function onClassSelectChange() {
+      const c = parseInt(document.getElementById("classNum").value);
+      if (savedRecordsMap[c]) {
+        loadRecordIntoForm(c);
+        return;
+      }
+      const preset = classPresets[c];
+      if (preset) {
+        document.getElementById("stage").value = preset.stage;
+        document.getElementById("label").value = preset.label;
+      }
+      document.getElementById("year").value = "";
+      document.getElementById("institution").value = "";
+      document.getElementById("location").value = "";
+      document.getElementById("groupOrDegree").value = "";
+      document.getElementById("resultGpa").value = "";
+      document.getElementById("tags").value = "";
+      document.getElementById("summary").value = "";
+      document.getElementById("qaContainer").innerHTML = "";
+      addQaRow();
+    }
+
+    async function refreshSavedRecords() {
+      const res = await fetch("/api/records");
+      const data = await res.json();
+      document.getElementById("recordCounter").textContent = `${data.count} Class Records Indexed`;
+
+      savedRecordsMap = {};
+      data.records.forEach(r => { savedRecordsMap[r.class_num] = r; });
+
+      const chips = document.getElementById("savedChips");
+      chips.innerHTML = data.records.length
+        ? data.records.map(r =>
+            `<span class="chip" title="Click to edit Class ${r.class_num}" onclick="loadRecordIntoForm(${r.class_num})">✏️ Class ${r.class_num} (${r.institution})</span>`
+          ).join("")
+        : `<span style="font-size:0.8rem; color:var(--muted);">No records yet. Fill out Class 1–16 below!</span>`;
+    }
+
+    document.getElementById("genomeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveBtn");
+      const toast = document.getElementById("saveToast");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving & Re-indexing...";
+
+      const qaPairs = [];
+      document.querySelectorAll(".qa-box").forEach(box => {
+        const q = box.querySelector(".qa-q").value.trim();
+        const a = box.querySelector(".qa-a").value.trim();
+        if (q && a) qaPairs.push({ question: q, answer: a });
+      });
+
+      const payload = {
+        class_num: parseInt(document.getElementById("classNum").value),
+        stage: document.getElementById("stage").value,
+        label: document.getElementById("label").value,
+        year: document.getElementById("year").value,
+        institution: document.getElementById("institution").value,
+        location: document.getElementById("location").value,
+        group_or_degree: document.getElementById("groupOrDegree").value,
+        result_gpa: document.getElementById("resultGpa").value,
+        tags: document.getElementById("tags").value,
+        summary: document.getElementById("summary").value,
+        qa_pairs: qaPairs
+      };
+
+      const res = await fetch("/api/records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "💾 Save to person_genome.md & Re-Index FAISS";
+
+      if (res.ok) {
+        toast.textContent = `✓ Saved Class ${payload.class_num}!`;
+        setTimeout(() => toast.textContent = "", 3500);
+        await refreshSavedRecords();
+      } else {
+        alert("Failed to save record.");
+      }
+    });
+
+    function appendMessage(text, sender, meta = "") {
+      const chatBox = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerHTML = text.replace(/\n/g, "<br>");
+      if (meta) {
+        div.innerHTML += `<div class="msg-meta">${meta}</div>`;
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("userQuestion");
+      const sendBtn = document.getElementById("sendBtn");
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendMessage(question, "user");
+      input.value = "";
+      sendBtn.disabled = true;
+
+      const thinkingMsg = appendMessage("Searching records & generating answer on CPU...", "bot");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        thinkingMsg.remove();
+
+        const badge = data.cached ? "⚡ Instant Cache" : "🧠 Generated by Qwen2.5-1.5B";
+        const srcText = data.sources && data.sources.length ? ` | Sources: ${data.sources.join(", ")}` : "";
+        appendMessage(data.answer, "bot", `${badge}${srcText}`);
+      } catch (err) {
+        thinkingMsg.remove();
+        appendMessage("Error communicating with server.", "bot");
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+
+    addQaRow();
+    refreshSavedRecords().then(() => {
+      const initialClass = parseInt(document.getElementById("classNum").value);
+      if (savedRecordsMap[initialClass]) {
+        loadRecordIntoForm(initialClass);
+      }
+    });
+  </script>
+</body>
+</html>

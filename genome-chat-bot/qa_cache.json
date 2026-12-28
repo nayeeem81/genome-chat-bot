@@ -1,0 +1,18 @@
+{
+  "_md_hash": "061922647b3c21a75fed479648d9cc95",
+  "what school did you attend in class 1?": "You attended Engineerig University School in Dhaka during Class 1 in 1987.",
+  "tell me about your childhood memories.": "Sure! Here are some of my childhood memories:\n\n- In Class KG 1 (Primary), I enjoyed playing with clay outside the school and eating ice cream from a nearby shop called \"Snow White.\" The ice cream was brown and white, with a colorful bottom.\n  \n- One day, I forgot to bring the clay, so I asked an aunt to buy some for me. She brought it and gave it to me.\n\n- There was a guy from my neighborhood who lived next door. His father was the imam of the local mosque. We would often play together, and he became my friend by the time I was in class 8 or 9.\n\n- Later, this man committed suicide by hanging himself. His father found him hanged on the fifth floor of the building. Another friend, Huru, cut the rope and helped bring him down safely.\n\n- This man had two older brothers who also went to regular schools, colleges, and universities. Their family included several Islamic scholars and",
+  "what school you studied first?": "You studied at Sunflower School in Dhanmondi/Dhaka during 1986.",
+  "who was the vise principle?": {
+    "answer": "The vice principal mentioned in the context is Khayer Sir.",
+    "sources": [
+      "Primary Education - Class KG 1 (match: 0.49)",
+      "Primary Education - Class 1 (match: 0.47)"
+    ],
+    "used_blocks": {
+      "KG 1": "ebab83cff058",
+      "1": "f91781e2e0a0"
+    },
+    "global_hash": "3192ba39a625e7f6ac7d9ec2d166d875"
+  }
+}
